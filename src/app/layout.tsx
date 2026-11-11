@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Figtree, Space_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
-import { SITE_ORIGIN, SITE_PUBLISHED, SITE_UPDATED } from "@/lib/blog.mjs";
+import { OG_IMAGE, SITE_ORIGIN, SITE_PUBLISHED, SITE_UPDATED } from "@/lib/blog.mjs";
 import es from "@/i18n/es";
 import "./globals.css";
 
@@ -26,6 +26,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: es.meta.title,
   description: es.meta.description,
+  openGraph: {
+    type: "website",
+    siteName: "Colmena Experience",
+    title: es.meta.title,
+    description: es.meta.description,
+    images: [OG_IMAGE],
+  },
 };
 
 export default function RootLayout({

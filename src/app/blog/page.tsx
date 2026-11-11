@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Eyebrow } from "@/components/primitives";
-import { BLOG, SITE_ORIGIN, formatArticleDate, loadArticles } from "@/lib/blog.mjs";
+import { BLOG, OG_IMAGE, SITE_ORIGIN, formatArticleDate, loadArticles } from "@/lib/blog.mjs";
 
 export const dynamic = "force-static";
 
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     title: BLOG.indexTitle,
     description: BLOG.description,
     url: `${SITE_ORIGIN}/blog`,
+    images: [OG_IMAGE],
   },
   twitter: { card: "summary" },
 };

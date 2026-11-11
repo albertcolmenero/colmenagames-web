@@ -13,6 +13,13 @@ export const SITE_ORIGIN = "https://www.colmena-experience.com";
 // Published: first public commit of the site. Updated: this metadata revision.
 export const SITE_PUBLISHED = "2025-08-10";
 export const SITE_UPDATED = "2026-11-10";
+// Existing brand mark. Shared by every page that sets Open Graph.
+export const OG_IMAGE = {
+  url: "/logo.png",
+  width: 2560,
+  height: 2048,
+  alt: "Colmena Experience",
+};
 
 export const BLOG = {
   indexTitle: "Blog de team building | Colmena Experience",

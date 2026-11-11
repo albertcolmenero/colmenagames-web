@@ -13,6 +13,7 @@ declare module "@/lib/blog.mjs" {
   export const SITE_ORIGIN: string;
   export const SITE_PUBLISHED: string;
   export const SITE_UPDATED: string;
+  export const OG_IMAGE: { url: string; width: number; height: number; alt: string };
   export const SITEMAP_PATHS: string[];
   export const BLOG: {
     indexTitle: string;

@@ -30,6 +30,7 @@ export function Footer({
         { label: copy.footer.linkHistorias, href: "#historias-reales" },
         { label: copy.footer.linkConocenos, href: "#conocenos" },
         { label: copy.footer.linkHablemos, href: "#hablemos" },
+        { label: "Blog", href: "/blog" },
       ],
     },
   ];
