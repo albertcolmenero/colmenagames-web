@@ -9,9 +9,13 @@ import { join } from "node:path";
 
 export const CONTENT_DIR = "content/blog";
 export const SITE_ORIGIN = "https://www.colmena-experience.com";
+// Fixed stamps. Do not derive these from the clock: a rebuild must not move them.
+// Published: first public commit of the site. Updated: this metadata revision.
+export const SITE_PUBLISHED = "2025-08-10";
+export const SITE_UPDATED = "2026-11-10";
 
 export const BLOG = {
-  indexTitle: "Blog — Colmena Experience",
+  indexTitle: "Blog de team building | Colmena Experience",
   description:
     "Ideas sobre equipos, dinámicas y experiencias de team building, del equipo de Colmena Experience.",
   heading: "Equipos, en la práctica",

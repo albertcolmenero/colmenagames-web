@@ -7,11 +7,6 @@ export const metadata: Metadata = {
   description: ca.meta.description,
   alternates: {
     canonical: "/ca",
-    languages: {
-      es: "/",
-      ca: "/ca",
-      en: "/en",
-    },
   },
 };
 

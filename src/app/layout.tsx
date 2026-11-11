@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Figtree, Space_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
-import { SITE_ORIGIN } from "@/lib/blog.mjs";
+import { SITE_ORIGIN, SITE_PUBLISHED, SITE_UPDATED } from "@/lib/blog.mjs";
 import es from "@/i18n/es";
 import "./globals.css";
 
@@ -42,6 +42,18 @@ export default function RootLayout({
           // Deterministic rendering for visual-QA captures (?noanim)
           dangerouslySetInnerHTML={{
             __html: `if(location.search.indexOf('noanim')>-1)document.documentElement.classList.add('nw-noanim');`,
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              url: `${SITE_ORIGIN}/`,
+              datePublished: SITE_PUBLISHED,
+              dateModified: SITE_UPDATED,
+            }).replace(/</g, "\\u003c"),
           }}
         />
         {children}

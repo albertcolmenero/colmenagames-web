@@ -11,6 +11,8 @@ interface BlogArticle {
 declare module "@/lib/blog.mjs" {
   export const CONTENT_DIR: string;
   export const SITE_ORIGIN: string;
+  export const SITE_PUBLISHED: string;
+  export const SITE_UPDATED: string;
   export const SITEMAP_PATHS: string[];
   export const BLOG: {
     indexTitle: string;
