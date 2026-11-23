@@ -33,7 +33,7 @@ export const BLOG = {
 };
 
 // Real pages on this site. The blog build is the only sitemap writer.
-export const SITEMAP_PATHS = ["/", "/ca", "/en", "/blog"];
+export const SITEMAP_PATHS = ["/", "/ca", "/en", "/blog", "/calendario-de-adviento"];
 
 export const LIMITS = {
   title: 300,
