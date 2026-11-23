@@ -41,10 +41,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es">
-      <body
-        className={`${archivo.variable} ${figtree.variable} ${spaceMono.variable} nw-root font-body text-ink antialiased`}
-      >
+    // Font variables go on <html>: the theme tokens in globals.css
+    // (--font-display, --font-body, --font-mono) are resolved at :root.
+    <html
+      lang="es"
+      className={`${archivo.variable} ${figtree.variable} ${spaceMono.variable}`}
+      // The ?noanim script below adds a class to <html> before hydration.
+      suppressHydrationWarning
+    >
+      <body className="nw-root font-body text-ink antialiased">
         <script
           // Deterministic rendering for visual-QA captures (?noanim)
           dangerouslySetInnerHTML={{
