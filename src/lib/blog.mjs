@@ -32,6 +32,15 @@ export const BLOG = {
   articleBrand: "Blog de Colmena Experience",
 };
 
+// Default byline for every article. A file can name another author in its
+// frontmatter (author, authorUrl, authorImage).
+export const AUTHOR = {
+  name: "Maria Colmenero",
+  role: "CEO & Founder, Colmena Experience",
+  image: "/team/maria.png",
+  url: "",
+};
+
 // Real pages on this site. The blog build is the only sitemap writer.
 export const SITEMAP_PATHS = ["/", "/ca", "/en", "/blog", "/calendario-de-adviento"];
 
@@ -43,6 +52,7 @@ export const LIMITS = {
   bodyHtml: 400_000,
   imageUrl: 2000,
   imageAlt: 500,
+  authorName: 200,
 };
 
 // slug becomes a filename and a URL segment — strict kebab-case only, so path
@@ -91,8 +101,30 @@ export function validateArticlePayload(body) {
     if (url) {
       if (!/^https:\/\//.test(url)) errors.push("article.heroImage.url must be https://");
       else if (url.length > LIMITS.imageUrl) errors.push(`article.heroImage.url exceeds ${LIMITS.imageUrl} chars`);
-      else heroImage = { url, alt: alt.slice(0, LIMITS.imageAlt) };
+      else {
+        const caption = isStr(article.heroImage.caption) ? article.heroImage.caption.trim() : "";
+        heroImage = { url, alt: alt.slice(0, LIMITS.imageAlt), caption: caption.slice(0, LIMITS.imageAlt) };
+      }
     }
+  }
+
+  // Optional. The platform does not send these yet. A payload without them
+  // serializes to the same bytes as before.
+  const seoTitle = isStr(article.seoTitle) ? article.seoTitle.trim() : "";
+  if (seoTitle.length > LIMITS.title) errors.push(`article.seoTitle exceeds ${LIMITS.title} chars`);
+
+  let author = null;
+  if (article.author && typeof article.author === "object") {
+    const name = isStr(article.author.name) ? article.author.name.trim() : "";
+    const authorUrl = isStr(article.author.url) ? article.author.url.trim() : "";
+    const imageUrl = isStr(article.author.imageUrl) ? article.author.imageUrl.trim() : "";
+    if (name.length > LIMITS.authorName) errors.push(`article.author.name exceeds ${LIMITS.authorName} chars`);
+    for (const [key, value] of [["url", authorUrl], ["imageUrl", imageUrl]]) {
+      if (!value) continue;
+      if (!/^https:\/\//.test(value)) errors.push(`article.author.${key} must be https://`);
+      else if (value.length > LIMITS.imageUrl) errors.push(`article.author.${key} exceeds ${LIMITS.imageUrl} chars`);
+    }
+    if (name) author = { name, url: authorUrl, image: imageUrl };
   }
 
   if (errors.length) return { errors };
@@ -104,8 +136,10 @@ export function validateArticlePayload(body) {
       title,
       slug,
       metaDescription,
+      seoTitle,
       publishDate: parsedDate.toISOString(),
       heroImage,
+      author,
       bodyMarkdown,
       bodyHtml,
       sourceId: isStr(contentItem.sourceId) ? contentItem.sourceId : "",
@@ -126,10 +160,17 @@ export function serializeArticleFile(data) {
   put("title", data.title);
   put("slug", data.slug);
   put("metaDescription", data.metaDescription);
+  put("seoTitle", data.seoTitle);
   put("publishDate", data.publishDate);
   if (data.heroImage) {
     put("heroImage", data.heroImage.url);
     put("heroImageAlt", data.heroImage.alt);
+    put("heroImageCaption", data.heroImage.caption);
+  }
+  if (data.author) {
+    put("author", data.author.name);
+    put("authorUrl", data.author.url);
+    put("authorImage", data.author.image);
   }
   put("sourceId", data.sourceId);
   put("contentItemId", data.contentItemId);
@@ -205,6 +246,57 @@ export function omitDuplicateTitleHeading(html, title) {
   return src;
 }
 
+const FAQ_HEADING_RE =
+  /^(preguntas (más )?frecuentes|preguntes (més )?freqüents|frequently asked questions|faqs?)\b/i;
+
+// Question and answer pairs from the article's FAQ section, read from the
+// rendered HTML so the structured data cannot drift from the visible text.
+// The section starts at an <h2> named like a FAQ and ends at the next <h2>.
+// A question is an <h3>, or a paragraph that is bold from start to end.
+// Source markers ([2]) and footnote marks are left out of the answer.
+export function extractFaq(html) {
+  const src = String(html ?? "");
+  const h2 = /<h2\b[^>]*>([\s\S]*?)<\/h2>/gi;
+  let start = -1;
+  let end = src.length;
+  for (let m = h2.exec(src); m; m = h2.exec(src)) {
+    if (start >= 0) {
+      end = m.index;
+      break;
+    }
+    if (FAQ_HEADING_RE.test(headingText(m[1]))) start = h2.lastIndex;
+  }
+  if (start < 0) return [];
+
+  const section = src.slice(start, end);
+  const questionRe = /<h3\b[^>]*>([\s\S]*?)<\/h3>|<p>\s*<strong>((?:(?!<\/strong>)[\s\S])*)<\/strong>\s*<\/p>/gi;
+  const questions = [];
+  for (let m = questionRe.exec(section); m; m = questionRe.exec(section)) {
+    questions.push({ text: headingText(m[1] ?? m[2]), from: m.index, to: questionRe.lastIndex });
+  }
+
+  const faq = [];
+  questions.forEach((q, i) => {
+    const raw = section.slice(q.to, i + 1 < questions.length ? questions[i + 1].from : section.length);
+    const answer = headingText(
+      raw.replace(/<sup\b[\s\S]*?<\/sup>/gi, "").replace(/<a\b[^>]*>\s*\[\d+\]\s*<\/a>/gi, ""),
+    );
+    if (q.text && answer) faq.push({ question: q.text, answer });
+  });
+  return faq;
+}
+
+function resolveAuthor(meta) {
+  const name = isStr(meta.author) ? meta.author.trim() : "";
+  if (!name || name === AUTHOR.name) return AUTHOR;
+  return {
+    name,
+    role: "",
+    image: isStr(meta.authorImage) ? meta.authorImage : "",
+    url: isStr(meta.authorUrl) ? meta.authorUrl : "",
+  };
+}
+
 export function formatArticleDate(iso) {
   return new Intl.DateTimeFormat("es-ES", {
     day: "numeric",
@@ -244,9 +336,12 @@ export function loadArticles(contentDir = join(process.cwd(), CONTENT_DIR)) {
       slug,
       title: meta.title,
       metaDescription: meta.metaDescription || "",
+      seoTitle: meta.seoTitle || "",
       publishDate: String(meta.publishDate),
       heroImage: meta.heroImage || "",
       heroImageAlt: meta.heroImageAlt || "",
+      heroImageCaption: meta.heroImageCaption || "",
+      author: resolveAuthor(meta),
       body,
     });
   }

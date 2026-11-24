@@ -159,6 +159,21 @@ export const FAQ = {
   wheelAlt: "Rueda de cifrado de madera con símbolos y una abeja en el centro",
 };
 
+export const CONTACT = {
+  title: "¿Otra pregunta?",
+  body: "Escríbenos y te respondemos por email.",
+  name: "Nombre",
+  email: "Email",
+  message: "Tu pregunta",
+  submit: "Enviar pregunta",
+  sending: "Enviando…",
+  successTitle: "¡Mensaje enviado!",
+  successBody: "Te responderemos por email lo antes posible.",
+  error:
+    "Algo ha fallado al enviar. Escríbenos a hola@colmena-experience.com y te respondemos enseguida.",
+  close: "Cerrar",
+};
+
 export const CLOSING = {
   aside:
     "El 1 de diciembre llega la primera pista. El 24, la última. Después tocará presentar vuestra acusación final.",

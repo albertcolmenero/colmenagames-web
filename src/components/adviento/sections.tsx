@@ -5,6 +5,7 @@ import es from "@/i18n/es";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/primitives";
 import { ClueShowcase } from "./clue-showcase";
+import { ContactDialog } from "./contact-dialog";
 import {
   CALENDAR,
   CLOSING,
@@ -386,12 +387,7 @@ export function Faq() {
             <BuyButton className="w-full sm:w-auto">
               {HERO.cta} · {PRICE}
             </BuyButton>
-            <a
-              href={`mailto:${FOOTER.email}?subject=${encodeURIComponent("Calendario de Adviento Luminia")}`}
-              className="text-[17px] font-semibold underline decoration-2 underline-offset-4 transition-colors duration-300 hover:text-burgundy"
-            >
-              {FAQ.contact}
-            </a>
+            <ContactDialog label={FAQ.contact} />
           </div>
         </div>
       </div>

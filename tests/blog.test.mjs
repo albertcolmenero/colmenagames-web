@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { marked } from "marked";
 import {
+  AUTHOR,
+  extractFaq,
   loadArticles,
   omitDuplicateTitleHeading,
   parseArticleFile,
@@ -14,6 +16,7 @@ import {
   serializeArticleFile,
   validateArticlePayload,
 } from "../src/lib/blog.mjs";
+import { renderArticleHtml } from "../src/lib/blog-render.mjs";
 import handler from "../src/lib/blog-publish.mjs";
 
 const ORIGIN = "https://www.colmena-experience.com";
@@ -73,6 +76,39 @@ describe("validateArticlePayload", () => {
     assert.ok(validateArticlePayload(badDate).errors.length > 0);
   });
 
+  it("accepts the optional SEO title, author, and hero caption", () => {
+    const p = samplePayload();
+    p.article.seoTitle = "  GTM motions compared  ";
+    p.article.heroImage.caption = "Photo: the team";
+    p.article.author = {
+      name: "Marta Forés",
+      url: "https://www.linkedin.com/in/marta",
+      imageUrl: "https://cdn.playgtm.example/marta.jpg",
+    };
+    const { errors, data } = validateArticlePayload(p);
+    assert.deepEqual(errors, []);
+    assert.equal(data.seoTitle, "GTM motions compared");
+    assert.equal(data.heroImage.caption, "Photo: the team");
+    assert.deepEqual(data.author, {
+      name: "Marta Forés",
+      url: "https://www.linkedin.com/in/marta",
+      image: "https://cdn.playgtm.example/marta.jpg",
+    });
+  });
+
+  it("rejects author links that are not https, and ignores an author with no name", () => {
+    const bad = samplePayload();
+    bad.article.author = { name: "Marta", url: "javascript:alert(1)", imageUrl: "http://x.test/a.jpg" };
+    assert.deepEqual(validateArticlePayload(bad).errors, [
+      "article.author.url must be https://",
+      "article.author.imageUrl must be https://",
+    ]);
+
+    const nameless = samplePayload();
+    nameless.article.author = { name: "  ", url: "https://x.test" };
+    assert.equal(validateArticlePayload(nameless).data.author, null);
+  });
+
   it("enforces size caps", () => {
     const p = samplePayload();
     p.article.bodyMarkdown = "x".repeat(200_001);
@@ -92,6 +128,47 @@ describe("article file format", () => {
     assert.equal(meta.publishDate, data.publishDate);
     assert.equal(meta.heroImage, data.heroImage.url);
     assert.equal(body, data.bodyMarkdown.trim());
+  });
+
+  // The webhook skips the commit when the bytes match. A payload that sets
+  // none of the newer optional fields must keep producing these exact bytes,
+  // or every article already on main is rewritten on its next retry.
+  it("keeps the same bytes for a payload without the optional fields", () => {
+    const { data } = validateArticlePayload(samplePayload());
+    assert.equal(
+      serializeArticleFile(data),
+      [
+        "---",
+        'title: "How to Choose a GTM Motion for Your B2B SaaS"',
+        'slug: "how-to-choose-a-gtm-motion-for-your-b2b-saas"',
+        'metaDescription: "A practical framework for picking the right go-to-market motion."',
+        'publishDate: "2026-06-10T09:00:00.000Z"',
+        'heroImage: "https://cdn.playgtm.example/articles/gtm-motion/hero.png"',
+        'heroImageAlt: "Decision framework"',
+        'sourceId: "cp_sample_0001"',
+        'contentItemId: "ci_sample_0001"',
+        "---",
+        "",
+        "## Pick the motion that fits your buyer\n\nBody text.",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("stores the SEO title, author, and hero caption and reads them back", () => {
+    const p = samplePayload();
+    p.article.seoTitle = 'Motions: the "short" title';
+    p.article.heroImage.caption = "Photo: the team";
+    p.article.author = { name: "Marta Forés", url: "https://www.linkedin.com/in/marta" };
+    const { data } = validateArticlePayload(p);
+    const first = serializeArticleFile(data);
+    const { meta } = parseArticleFile(first);
+    assert.equal(meta.seoTitle, 'Motions: the "short" title');
+    assert.equal(meta.heroImageCaption, "Photo: the team");
+    assert.equal(meta.author, "Marta Forés");
+    assert.equal(meta.authorUrl, "https://www.linkedin.com/in/marta");
+    assert.equal("authorImage" in meta, false);
+    assert.equal(serializeArticleFile(validateArticlePayload(p).data), first);
   });
 
   it("stores bodyHtml as the body when no markdown is sent", () => {
@@ -189,6 +266,120 @@ describe("loadArticles", () => {
       ["newer", "string-draft", "older"],
     );
     assert.equal(articles[0].metaDescription, "A note");
+  });
+
+  it("gives every article the default author unless the file names another", () => {
+    write("plain.md", '---\ntitle: "Plain"\npublishDate: "2026-03-01T00:00:00.000Z"\n---\n\nBody\n');
+    write(
+      "guest.md",
+      '---\ntitle: "Guest"\npublishDate: "2026-02-01T00:00:00.000Z"\nauthor: "Marta Forés"\nauthorUrl: "https://www.linkedin.com/in/marta"\n---\n\nBody\n',
+    );
+    write(
+      "named-default.md",
+      `---\ntitle: "Named"\npublishDate: "2026-01-01T00:00:00.000Z"\nauthor: "${AUTHOR.name}"\n---\n\nBody\n`,
+    );
+
+    const [plain, guest, named] = loadArticles(dir);
+    assert.deepEqual(plain.author, AUTHOR);
+    assert.deepEqual(guest.author, {
+      name: "Marta Forés",
+      role: "",
+      image: "",
+      url: "https://www.linkedin.com/in/marta",
+    });
+    assert.deepEqual(named.author, AUTHOR);
+    assert.equal(plain.seoTitle, "");
+    assert.equal(plain.heroImageCaption, "");
+  });
+});
+
+describe("renderArticleHtml", () => {
+  it("opens external links in a new tab and leaves links to this site alone", () => {
+    const html = renderArticleHtml(
+      "[out](https://example.com/a?b=1&c=2) [rel](/blog) [own](https://www.colmena-experience.com/ca) [bare](https://colmena-experience.com/en) [mail](mailto:hola@example.com)",
+      "T",
+    );
+    assert.match(
+      html,
+      /<a href="https:\/\/example\.com\/a\?b=1&amp;c=2" target="_blank" rel="noopener noreferrer">out<\/a>/,
+    );
+    assert.equal((html.match(/target="_blank"/g) || []).length, 1);
+    assert.match(html, /<a href="\/blog">rel<\/a>/);
+  });
+
+  it("keeps the numbered source links the platform writes", () => {
+    const html = renderArticleHtml("A fact[[2]](https://dkv.es/salud).", "T");
+    assert.match(html, /A fact<a href="https:\/\/dkv\.es\/salud" target="_blank" rel="noopener noreferrer">\[2\]<\/a>\./);
+  });
+
+  it("turns an image title into a caption, outside a paragraph", () => {
+    const html = renderArticleHtml(
+      '![The room](https://cdn.example.com/a.jpg "Barcelona, 2026")\n\n![No caption](https://cdn.example.com/b.jpg)\n',
+      "T",
+    );
+    assert.match(
+      html,
+      /^<figure><img src="https:\/\/cdn\.example\.com\/a\.jpg" alt="The room"><figcaption>Barcelona, 2026<\/figcaption><\/figure>\n/,
+    );
+    assert.match(html, /<p><img src="https:\/\/cdn\.example\.com\/b\.jpg" alt="No caption"><\/p>/);
+  });
+
+  it("renders footnotes and still drops a repeated title", () => {
+    const html = renderArticleHtml("# T\n\nA claim[^1].\n\n[^1]: The source.\n", "T");
+    assert.equal(/<h1/i.test(html), false);
+    assert.match(html, /A claim<sup><a id="footnote-ref-1" href="#footnote-1"/);
+    assert.match(html, /<h2 id="footnote-label">Notas<\/h2>/);
+    assert.match(html, /The source\./);
+    assert.equal(html.includes("[^1]"), false);
+  });
+});
+
+describe("extractFaq", () => {
+  const faqBody = [
+    "Intro paragraph.",
+    "",
+    "## Preguntas frecuentes",
+    "",
+    "**¿Qué significa team building?**",
+    "",
+    "Es una expresión inglesa[[2]](https://dkv.es). Se usa sin traducir[^1].",
+    "",
+    "- una lista",
+    "",
+    "### ¿Cuánto dura?",
+    "",
+    "Entre dos y tres horas.",
+    "",
+    "**Pregunta sin respuesta**",
+    "",
+    "## Fuentes",
+    "",
+    "1. [DKV](https://dkv.es)",
+    "",
+    "[^1]: Nota.",
+  ].join("\n");
+
+  it("reads bold and h3 questions, up to the next h2, without source marks", () => {
+    assert.deepEqual(extractFaq(renderArticleHtml(faqBody, "T")), [
+      {
+        question: "¿Qué significa team building?",
+        answer: "Es una expresión inglesa. Se usa sin traducir. una lista",
+      },
+      { question: "¿Cuánto dura?", answer: "Entre dos y tres horas." },
+    ]);
+  });
+
+  it("finds the section under its Catalan and English names", () => {
+    for (const heading of ["Preguntes freqüents", "Frequently Asked Questions", "FAQ", "Preguntas más frecuentes"]) {
+      const faq = extractFaq(renderArticleHtml(`## ${heading}\n\n### One?\n\nYes &amp; no.\n`, "T"));
+      assert.deepEqual(faq, [{ question: "One?", answer: "Yes & no." }], heading);
+    }
+  });
+
+  it("returns nothing when the article has no FAQ section", () => {
+    assert.deepEqual(extractFaq(renderArticleHtml("## Otro tema\n\n**¿Pregunta?**\n\nRespuesta.\n", "T")), []);
+    assert.deepEqual(extractFaq(""), []);
+    assert.deepEqual(extractFaq(null), []);
   });
 });
 

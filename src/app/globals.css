@@ -106,6 +106,13 @@ html {
   margin: 0 0 1rem;
   padding-left: 1.35rem;
 }
+/* Tailwind's reset removes list markers. Articles need them back. */
+.post-body ul {
+  list-style: disc;
+}
+.post-body ol {
+  list-style: decimal;
+}
 .post-body li {
   margin: 0 0 0.4rem;
 }
@@ -159,6 +166,29 @@ html {
   height: auto;
   border-radius: 0.9rem;
   margin: 0 0 1rem;
+}
+.post-body figure {
+  margin: 0 0 1rem;
+}
+.post-body figure img {
+  margin-bottom: 0.4rem;
+}
+.post-body figcaption {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
+.post-body sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+.post-body .footnotes {
+  margin-top: 2.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-mist);
+}
+.post-body .footnotes li p {
+  font-size: 0.92rem;
 }
 .post-body hr {
   border: none;
@@ -303,6 +333,23 @@ html {
     linear-gradient(#000 0 0) 0 calc(var(--s) / 2) / 100% 100% no-repeat;
 }
 
+/* Contact pop-up */
+.lum-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-walnut) 82%, transparent);
+}
+@keyframes lum-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.lum-dialog[open] {
+  animation: lum-dialog-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html:has(.lum-dialog[open]) {
+  overflow: hidden;
+}
+
 /* FAQ: chevron drawn from two strokes, no marker */
 .lum-faq summary {
   list-style: none;
@@ -328,7 +375,8 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .lum-drift,
-  .lum-wave > span {
+  .lum-wave > span,
+  .lum-dialog[open] {
     animation: none;
   }
 }
