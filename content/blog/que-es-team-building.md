@@ -2,7 +2,9 @@
 title: "Team building: qué es, para qué sirve y por qué no va de hacer el ridículo"
 slug: "que-es-team-building"
 metaDescription: "Qué es el team building, para qué sirve y por qué un buen team building nunca obliga a nadie a hacer el ridículo. Con ejemplos reales."
-publishDate: "2026-12-01T13:00:00.000Z"
+publishDate: "2026-12-01T13:00:27.177Z"
+heroImage: "https://d0nw5na6f8j4aori.public.blob.vercel-storage.com/project-cmo7qlw1f000iov0z1rutu26r/article-images/9397ad61-e706-4f7e-9994-38fec9c917a0.jpg"
+heroImageAlt: "Dinámicas de team building de Colmena Experience: Unlock the Team, creación con plastilina y NPC Wall"
 sourceId: "6b4dd35c-2f4d-4024-b8a1-893854a5e8c0"
 contentItemId: "cmwu27c9i002k2reb3l8ntfha"
 ---
