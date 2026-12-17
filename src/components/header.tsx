@@ -7,6 +7,7 @@ import { CalendarDays, Globe, Menu, X } from "lucide-react";
 import { cn, sectionHref } from "@/lib/utils";
 import { useCopy } from "@/i18n/context";
 import type { Locale } from "@/i18n/types";
+import { JUEGOS_PATH } from "@/lib/juegos.mjs";
 import { CTAButton } from "./primitives";
 
 const LOCALES: { code: string; locale: Locale; href: string; title: string }[] = [
@@ -67,6 +68,8 @@ export function Header({
     { label: copy.header.nav.experiencias, href: "#experiencias" },
     { label: copy.header.nav.historias, href: "#historias-reales" },
     { label: copy.header.nav.conocenos, href: "#conocenos" },
+    // Sixth item: shown from xl up, where the row has room for it.
+    { label: copy.header.nav.juegos, href: JUEGOS_PATH, wide: true },
   ];
 
   useEffect(() => {
@@ -113,7 +116,10 @@ export function Header({
             <a
               key={item.href}
               href={hrefFor(item.href)}
-              className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/70 transition-colors hover:text-ember"
+              className={cn(
+                "font-mono text-[11px] uppercase tracking-[0.14em] text-ink/70 transition-colors hover:text-ember",
+                "wide" in item && item.wide && "hidden xl:block"
+              )}
             >
               {item.label}
             </a>

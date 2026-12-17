@@ -13,6 +13,7 @@ const es: Copy = {
       experiencias: "Experiencias",
       historias: "Historias reales",
       conocenos: "Conócenos",
+      juegos: "Juegos",
     },
     cta: "¿Hablamos?",
   },
@@ -81,7 +82,7 @@ const es: Copy = {
     cards: [
       {
         title: "POCAS COMPLICACIONES",
-        desc: "Un proceso ágil y claro. Tú nos cuentas la fecha y el objetivo; nosotros nos ocupamos del resto.",
+        desc: "Un proceso ágil y claro. Tú nos cuentas la fecha y el objetivo; nosotras nos ocupamos del resto.",
       },
       {
         title: "DIVERSIÓN CON PROPÓSITO",
@@ -134,7 +135,7 @@ const es: Copy = {
       },
     ],
     closing1: "TÚ TE OCUPAS DE LA FECHA.",
-    closing2: "NOSOTROS DE QUE TODO EL MUNDO QUIERA REPETIR.",
+    closing2: "NOSOTRAS DE QUE TODO EL MUNDO QUIERA REPETIR.",
   },
   experiences: {
     eyebrow: "04 / Nuestras experiencias",
@@ -207,7 +208,7 @@ const es: Copy = {
   },
   stories: {
     eyebrow: "05 / Historias reales",
-    h2: "Equipos que ya han confiado en nosotros",
+    h2: "Equipos que ya han confiado en nosotras",
     intro:
       "Esto es lo que dicen las personas que organizaron la experiencia y los equipos que la vivieron.",
     testimonials: [
@@ -363,6 +364,7 @@ const es: Copy = {
     linkHistorias: "Historias reales",
     linkConocenos: "Conócenos",
     linkHablemos: "Hablemos",
+    linkJuegos: "Juegos imprimibles",
     copyright: "© 2026 Colmena Experience. Todos los derechos reservados.",
     designedFor: "Diseñado para equipos que quieren repetir.",
   },

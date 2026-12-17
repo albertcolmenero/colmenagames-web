@@ -16,6 +16,7 @@ export type Copy = {
       experiencias: string;
       historias: string;
       conocenos: string;
+      juegos: string;
     };
     cta: string;
   };
@@ -143,6 +144,7 @@ export type Copy = {
     linkHistorias: string;
     linkConocenos: string;
     linkHablemos: string;
+    linkJuegos: string;
     copyright: string;
     designedFor: string;
   };

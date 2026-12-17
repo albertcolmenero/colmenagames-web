@@ -5,6 +5,7 @@ import { Instagram, Linkedin } from "lucide-react";
 import { Container, Reveal } from "./primitives";
 import { useCopy } from "@/i18n/context";
 import { sectionHref } from "@/lib/utils";
+import { JUEGOS_PATH } from "@/lib/juegos.mjs";
 
 export function Footer({
   linkPrefix = "",
@@ -22,6 +23,7 @@ export function Footer({
         { label: copy.footer.linkPorQue, href: "#por-que-colmena" },
         { label: copy.footer.linkComo, href: "#como-trabajamos" },
         { label: copy.footer.linkExperiencias, href: "#experiencias" },
+        { label: copy.footer.linkJuegos, href: JUEGOS_PATH },
       ],
     },
     {
