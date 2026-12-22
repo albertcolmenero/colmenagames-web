@@ -9,8 +9,6 @@ sourceId: "9ae5f76d-91f2-499d-8be3-103d42cad1a3"
 contentItemId: "cmx7s6kzi0002f7vozhj01sz4"
 ---
 
-*Por María Colmenero, cofundadora de Colmena*
-
 Buscas «team building Barcelona», te salen más de veinte actividades y todas parecen geniales. ¿Cuál eliges? Te adelantamos la respuesta: no empieces por la lista.
 
 ## Primero, el equipo. Después, la actividad

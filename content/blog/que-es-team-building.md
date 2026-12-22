@@ -9,8 +9,6 @@ sourceId: "6b4dd35c-2f4d-4024-b8a1-893854a5e8c0"
 contentItemId: "cmwu27c9i002k2reb3l8ntfha"
 ---
 
-*Por María Colmenero, cofundadora de Colmena*
-
 Hay quien oye «team building» y se imagina a todo el departamento atado con una cuerda, haciendo el pino delante de su jefa. Lo entendemos. Pero no tiene nada que ver con lo que hacemos.
 
 ## Qué es el *team building* (de verdad)
